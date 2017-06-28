@@ -132,8 +132,10 @@ Next, you will call the "import" method of the TSVImporter utility class and pas
 3. The source info hash you just made
 4. A block specifying how to perform the import.
 
-    def self.run(tsv_path)
-      na_filter = ->(x) { x.upcase == 'N/A' || x.upcase == 'NA' }
+      def self.run(tsv_path)
+        na_filter = ->(x) { x.upcase == 'N/A' || x.upcase == 'NA' }
+
+
         TSVImporter.import tsv_path, TalcRow, source_info do
           interaction known_action_type: 'unknown' do
             attribute :interaction_type, name: 'Interaction Type'
