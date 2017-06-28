@@ -156,3 +156,22 @@ Next, you will call the "import" method of the TSVImporter utility class and pas
             end
           end.save!
 
+The import method allows you to create gene, drug, and interaction claims in DGIdb and add alternate names and metadata attributes to each. The relationships between these entities are expressed using nested blocks. The block will be run once per row of your input file. Based on the example above, the importer will create an interaction claim that contains information about the interaction type, gene, drug, and any additional attributes, based on the largest nest: 
+
+    interaction known_action_type: 'unknown' do
+      attribute :interaction_type, name: 'Interaction Type'
+
+      gene :gene_target, nomenclature: 'Gene Symbol' do
+        name :gene_target, nomenclature: 'Gene Symbol'
+      end
+
+      drug :drug_name, nomenclature: 'TALC', primary_name: :drug_name, transform: ->(x) { x.upcase } do
+        name :drug_name, nomenclature: 'Primary Drug Name'
+        name :drug_generic_name, nomenclature: 'Drug Generic Name', unless: na_filter
+        names :drug_trade_name, nomenclature: 'Drug Trade Name', unless: na_filter
+        names :drug_synonym, nomenclature: 'Drug Synonym', unless: na_filter
+      end
+
+        attribute :notes, name: 'Notes', unless: na_filter
+
+    end
