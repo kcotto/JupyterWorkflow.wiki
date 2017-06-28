@@ -134,7 +134,7 @@ Next, you will call the "import" method of the TSVImporter utility class and pas
 
       
 
-      def self.run(tsv_path)
+        def self.run(tsv_path)
         na_filter = ->(x) { x.upcase == 'N/A' || x.upcase == 'NA' }
         TSVImporter.import tsv_path, TalcRow, source_info do
           interaction known_action_type: 'unknown' do
