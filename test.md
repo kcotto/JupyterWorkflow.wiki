@@ -1,0 +1,59 @@
+# Importing a new source into The Drug–Gene Interaction Database (DGIdb)
+
+Importing a new source into DGIdb consists of two main parts: acquiring of the data in a usable format and writing an importer to tell DGIdb about the data. Acquisition of the data can be done in various ways including manual curation or web scraping that produces a TSV file.
+
+Once you have a data file, you can begin writing an importer for the inclusion of the data into DGIdb. For a given source, there are two Ruby scripts that need to be written. Examples of these scripts can be found in the DGIdb repo under `lib/genome/importers/<source_name>`. The first script, named as `<source_name>_row.rb`, describes the row structure of your data file. The second script, usually named as `<source>_tsv_importer.rb` will specify how your data should be included with DGIdb's data structures. Now we walk through how to write the `*row.rb` script. 
+
+## Defining your row structure within the `<source>_row.rb` script
+
+
+An example of this first script for the TALC resource (`TALC_row.rb`) is given below.
+
+    require 'genome/importers/delimited_row'
+    module Genome
+     module Importers
+      module Talc
+       class TalcRow < Genome::Importers::DelimitedRow
+        attribute :drug_name
+        attribute :gene_target
+        attribute :interaction_type, parser: ->(x) { x.downcase }
+        attribute :drug_generic_name
+        attribute :drug_trade_name, Array, delimiter: ','
+        attribute :drug_synonym, Array, delimiter: ','
+        attribute :notes
+
+       end
+      end
+     end
+    end
+
+Now we will break down each part of this script. 
+
+Every importer will begin with `require 'genome/importers/delimited_row'` which is known as the subclass Genome::Importers::DelimitedRow. This allows you to use the "attribute" method to tell DGIdb about your data file. Next, each script will have the
+
+    module Genome
+     module Importers
+      module <Source_name>
+
+Next, one will create a class with attributes that correspond to the headers of your data file. So if our data file has the headers as follows (with spaces in the place of tabs): 
+
+`DrugName Target Interaction Type DrugName_generic DrugName_trade Drug_synonym Notes`
+
+We will then write a class that looks as follows:
+
+    class TalcRow < Genome::Importers::DelimitedRow
+        attribute :drug_name
+        attribute :gene_target
+        attribute :interaction_type, parser: ->(x) { x.downcase }
+        attribute :drug_generic_name
+        attribute :drug_trade_name, Array, delimiter: ','
+        attribute :drug_synonym, Array, delimiter: ','
+        attribute :notes
+
+    end
+
+In general, the "attribute" method will take a value from a column and strip leading and trailing whitespace and use it. However, it can be the case that values will require additional processing, as is the case with `drug_trade_name` and `drug_synonym` in this example which are arrays separated by commas. Additionally, the `interaction_type` in this example has a parser applied to it to make the values from this column lowercase. A parser is simply an anonymous function (lambda). This function will be run on the value of the attribute and its return value will be used instead.
+
+After the creation of this class, the last thing to write for this script are end statements for each of the modules as seen in the last three lines of the full example above. 
+
+It is important to note that both drug names and  gene symbols (especially Entrez gene symbols) should be capitalized. I'd recommend that you put this as a custom parser lambda on your `<Source_name>_Row` class, as in the case of the `interaction_type` but with `upcase` instead of `downcase`. This will allow for the groupers to work properly.
