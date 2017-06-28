@@ -135,24 +135,24 @@ Next, you will call the "import" method of the TSVImporter utility class and pas
       
 
         def self.run(tsv_path)
-        na_filter = ->(x) { x.upcase == 'N/A' || x.upcase == 'NA' }
-        TSVImporter.import tsv_path, TalcRow, source_info do
-          interaction known_action_type: 'unknown' do
-            attribute :interaction_type, name: 'Interaction Type'
+          na_filter = ->(x) { x.upcase == 'N/A' || x.upcase == 'NA' }
+          TSVImporter.import tsv_path, TalcRow, source_info do
+            interaction known_action_type: 'unknown' do
+              attribute :interaction_type, name: 'Interaction Type'
 
-            gene :gene_target, nomenclature: 'Gene Symbol' do
-              name :gene_target, nomenclature: 'Gene Symbol'
+              gene :gene_target, nomenclature: 'Gene Symbol' do
+                name :gene_target, nomenclature: 'Gene Symbol'
+              end
+
+              drug :drug_name, nomenclature: 'TALC', primary_name: :drug_name, transform: ->(x) { x.upcase } do
+                name :drug_name, nomenclature: 'Primary Drug Name'
+                name :drug_generic_name, nomenclature: 'Drug Generic Name', unless: na_filter
+                names :drug_trade_name, nomenclature: 'Drug Trade Name', unless: na_filter
+                names :drug_synonym, nomenclature: 'Drug Synonym', unless: na_filter
+              end
+
+              attribute :notes, name: 'Notes', unless: na_filter
+
             end
-
-            drug :drug_name, nomenclature: 'TALC', primary_name: :drug_name, transform: ->(x) { x.upcase } do
-              name :drug_name, nomenclature: 'Primary Drug Name'
-              name :drug_generic_name, nomenclature: 'Drug Generic Name', unless: na_filter
-              names :drug_trade_name, nomenclature: 'Drug Trade Name', unless: na_filter
-              names :drug_synonym, nomenclature: 'Drug Synonym', unless: na_filter
-            end
-
-            attribute :notes, name: 'Notes', unless: na_filter
-
-          end
-        end.save!
+          end.save!
 
