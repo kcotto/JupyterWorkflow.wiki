@@ -156,7 +156,7 @@ Next, you will call the "import" method of the TSVImporter utility class and pas
             end
           end.save!
 
-The import method allows you to create gene, drug, and interaction claims in DGIdb and add alternate names and metadata attributes to each. The relationships between these entities are expressed using nested blocks. The block will be run once per row of your input file. Based on the example above, the importer will create an interaction claim that contains information about the interaction type, gene, drug, and any additional attributes, based on the largest nest: 
+The import method allows you to create gene, drug, and interaction claims in DGIdb and add alternate names and metadata attributes to each. These names and attributes correspond to the attributes you created in your `<Source_name>_row.rb` file. The relationships between these entities are expressed using nested blocks. The block will be run once per row of your input file. Based on the example above, the importer will create an interaction claim that contains information about the interaction type, gene, drug, and any additional attributes, based on the largest nest: 
 
     interaction known_action_type: 'unknown' do
       attribute :interaction_type, name: 'Interaction Type'
@@ -175,3 +175,14 @@ The import method allows you to create gene, drug, and interaction claims in DGI
         attribute :notes, name: 'Notes', unless: na_filter
 
     end
+
+Additionally, drug claims and gene claims will be created based on the smaller nests within the larger interaction nest. 
+
+After this import block is completed, the last thing to do is to add end statements. It is important to note that the end statement for the `TSVImporter.import` is a `end.save!` statement. If a plain `end` is put here, the importer will not save the information. 
+
+In the TALC example, an `unless: na_filter` has been used for the columns that might be blank within the data file, which is another example of custom parser. 
+
+It is also important to note that an import will not work if there are duplicate claims within the data file. For example, if multiple rows describe an interaction with an identical gene, the import will not succeed.
+
+
+
