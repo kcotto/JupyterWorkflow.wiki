@@ -37,7 +37,7 @@ Every importer will begin with `require 'genome/importers/delimited_row'` which 
 
 Next, one will create a class with attributes that correspond to the headers of your data file. So if our data file has the headers as follows (with spaces in the place of tabs): 
 
-`DrugName Target Interaction Type DrugName_generic DrugName_trade Drug_synonym Notes`
+`DrugName Target Interaction_Type DrugName_generic DrugName_trade Drug_synonym Notes`
 
 We will then write a class that looks as follows:
 
