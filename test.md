@@ -185,4 +185,12 @@ In the TALC example, an `unless: na_filter` has been used for the columns that m
 It is also important to note that an import will not work if there are duplicate claims within the data file. For example, if multiple rows describe an interaction with an identical gene, the import will not succeed.
 
 
+## Assumptions and Caveats
 
+- As mentioned above, both drug names and  gene symbols (especially Entrez gene symbols) should be capitalized. It is recommended that you put this as a custom parser lambda on your SourceRow class. Alternatively, you can include it as a transform in your importer. This will allow for the groupers to work properly.
+
+- The importer should be put in lib/genome/importers/<source_name> and in the module Genome::Importers::SourceName. It should respond to the method run() and take a single argument (the path to the TSV file).
+
+- During the import process, the importer will look for drugs with a type that appears to be anti-neoplastic and classify them as such. If this source should be entirely classified as anti-neoplastic, you can add the source_db_name of your new source to the list defined in lib/genome/normalizers/drug_claim_types.rb in antineoplastic_source_names.
+
+- Putting genes into categories is still a pretty manual process, there is not any automation to speak of around it. Genes without categories will appear in search results when all categories are selected, but if the user selects any categories specifically they will not be included unless they are given category information.
