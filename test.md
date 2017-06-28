@@ -104,3 +104,9 @@ An example of the second script for the TALC resource (`TALC_tsv_importer.rb`) i
         end
       end
     end 
+
+Each script will begin with: 
+
+    module Genome
+      module Importers
+        module <Source_name>
